@@ -389,8 +389,14 @@ function OrderPageInner({ params }: { params: { orderNo: string } }) {
                 <p className="text-xs text-muted-foreground">
                   应付金额 <span className="font-medium text-foreground">¥{Number(order.totalAmount).toFixed(2)}</span>
                 </p>
-                <p className="text-xs text-destructive">
-                  赞赏码需手动核对，付款后请填写你的微信昵称或转账单号，管理员确认后自动发货。
+                <p className="text-xs text-amber-600 font-medium">
+                  ⚠️ 请务必按上方显示的金额精确支付（金额含自动对账识别尾数），付错金额将无法自动确认发货。
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  按显示金额付款后系统自动核对到账并秒发货；如金额不符则需人工核对，发货会变慢。
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  付款后可填写你的微信昵称或转账单号作为凭证，便于人工核对兜底。
                 </p>
 
                 {proofStatus === "submitted" ? (

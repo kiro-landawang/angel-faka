@@ -191,6 +191,32 @@ export async function POST(req: Request) {
     const price = Number(product.price);
     const totalAmount = Math.max(0, (price * quantity) - discountAmount);
 
+    // 赞赏码通道「金额指纹」：给总价加 0.01~0.99 的随机尾数，并保证与当前所有待付赞赏订单
+    // 金额不重复 —— 到账通知里的金额即可与订单一比一精确对账（买家按收银台显示金额支付）。
+    async function pickUniqueAppreciationCents(baseCents: number): Promise<number> {
+      for (let i = 0; i < 60; i++) {
+        const candidate = baseCents + 1 + Math.floor(Math.random() * 99); // +0.01 ~ +0.99
+        const clash = await prisma.order.findFirst({
+          where: {
+            status: "PENDING",
+            paymentMethod: "appreciation",
+            totalAmount: { gte: candidate / 100 - 0.005, lte: candidate / 100 + 0.005 },
+          },
+          select: { id: true },
+        });
+        if (!clash) return candidate;
+      }
+      // 极小概率兜底：60 次都撞（待付同价订单挤满尾数空间）就放弃指纹，
+      // 通知端有「同金额多笔拒绝自动确认」的兜底保护，转人工补单。
+      return baseCents;
+    }
+
+    let finalAmount = totalAmount;
+    if (paymentMethod === "appreciation" && totalAmount > 0) {
+      const cents = await pickUniqueAppreciationCents(Math.round(totalAmount * 100));
+      finalAmount = cents / 100;
+    }
+
     // 4. Create Order
     // Generate a simple order number
     const orderNo = "HT-" + randomBytes(12).toString("hex");
@@ -224,7 +250,7 @@ export async function POST(req: Request) {
             ? Math.max(0, Number(product.price) - Number(sourceProduct.resalePrice ?? sourceProduct.price)) * quantity
             : 0,
           quantity,
-          totalAmount,
+          totalAmount: finalAmount,
           paymentMethod,
           status: "PENDING",
           couponId: validCouponId
@@ -232,14 +258,14 @@ export async function POST(req: Request) {
       });
     });
     
-    log.info({ orderNo, totalAmount }, "Order created in DB");
+    log.info({ orderNo, totalAmount: finalAmount, fingerprinted: finalAmount !== totalAmount }, "Order created in DB");
 
     // 5. Initiate Payment
     try {
       const adapter = getPaymentAdapter(paymentMethod);
       const paymentIntent = await adapter.createPayment(
-        orderNo, 
-        totalAmount, 
+        orderNo,
+        finalAmount,
         `${product.name} x${quantity}`,
         { ...(options || {}), baseUrl }
       );

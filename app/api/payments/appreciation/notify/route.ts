@@ -7,19 +7,21 @@ import { checkRateLimit } from "@/lib/rate-limit";
 /**
  * 赞赏码到账自动确认接口（配合手机端 MacroDroid 监听微信赞赏通知调用）
  *
+ * 精确对账机制：下单时赞赏订单金额已加随机尾数（0.01~0.99）并保证与待付订单唯一，
+ * 通知金额可一比一精确匹配，正常情况下不存在歧义。
+ *
  * 安全设计：
  * 1. 令牌校验：SystemSetting `appreciation_notify_token`，timingSafeEqual 防时序攻击；
  *    未配置令牌时接口整体禁用（不暴露存在性）。
  * 2. 金额精确匹配：统一换算为「分」做整数比较，杜绝浮点误差。
- * 3. 串单保护：同一金额在时间窗口内有多笔 PENDING 赞赏订单时，拒绝自动确认，
- *    交由管理员人工补单 —— 宁可慢，不可错。
+ * 3. 兜底串单保护：万一出现同金额多笔待付订单（如指纹兜底路径），拒绝自动确认转人工。
  * 4. 原子确认：事务内 updateMany 限定 status=PENDING 才允许置为 PAID，
  *    并发/重放通知不可能重复发货。
- * 5. 时间窗口：只匹配最近 30 分钟内创建的订单，缩小误匹配面。
+ * 5. 时间窗口：只匹配最近 24 小时内创建的订单（金额唯一后窗口可放宽）。
  * 6. 库存不足：事务回滚，订单保持 PENDING，返回明确错误。
  */
 
-const MATCH_WINDOW_MINUTES = 30;
+const MATCH_WINDOW_MINUTES = 24 * 60;
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a, "utf8");
