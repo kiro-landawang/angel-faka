@@ -864,11 +864,24 @@ export default function SettingsPage() {
                 </p>
               </div>
 
+              <div className="grid gap-2">
+                <Label>自动确认令牌（可选）</Label>
+                <Input
+                  placeholder="留空则关闭自动确认，只走手动补单"
+                  value={draftConfig.appreciation_notify_token || ""}
+                  onChange={e => handleChange("appreciation_notify_token", e.target.value)}
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  配置后，手机端 MacroDroid 监听到微信赞赏通知会携带此令牌调用 <code className="text-foreground">/api/payments/appreciation/notify</code>，金额精确匹配且时间窗口内仅有一笔待付订单时自动发货；同金额多笔订单会拒绝自动确认、转人工补单。令牌请用 32 位以上随机字符串，泄露后在此处更换即可作废旧令牌。
+                </p>
+              </div>
+
               <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground space-y-1">
                 <p className="font-medium text-foreground">使用提示：</p>
                 <p>1. 赞赏码收款直接进入你的微信零钱，无第三方手续费。</p>
                 <p>2. 顾客付款后需提交微信昵称或转账单号作为凭证。</p>
-                <p>3. 管理员在「订单管理」核对凭证后点击「补单」即可自动发货。</p>
+                <p>3. 配置了自动确认令牌：手机监听通知自动对账发货；未配置：管理员在「订单管理」核对凭证后点击「补单」。</p>
               </div>
           </div>
           <DialogFooter>
