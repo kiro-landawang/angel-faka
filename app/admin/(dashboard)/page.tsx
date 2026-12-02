@@ -174,7 +174,7 @@ export default async function DashboardPage() {
           icon={CreditCard}
           foot={
             <>
-              <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${revenueChange >= 0 ? "bg-emerald-600/10 text-emerald-600" : "bg-red-600/10 text-red-600"}`}>
+              <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${revenueChange >= 0 ? "bg-emerald-400/10 text-emerald-400" : "bg-red-400/10 text-red-400"}`}>
                 {revenueChange >= 0 ? "+" : ""}{revenueChange.toFixed(1)}%
               </span>
               较昨日 ¥{yesterdayRevenue.toFixed(2)}
@@ -187,7 +187,7 @@ export default async function DashboardPage() {
           icon={ShoppingBag}
           foot={
             <>
-              <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${orderChange >= 0 ? "bg-emerald-600/10 text-emerald-600" : "bg-red-600/10 text-red-600"}`}>
+              <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${orderChange >= 0 ? "bg-emerald-400/10 text-emerald-400" : "bg-red-400/10 text-red-400"}`}>
                 {orderChange >= 0 ? "+" : ""}{orderChange.toFixed(1)}%
               </span>
               较昨日 {yesterdayOrderCount} 单
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
           icon={Package}
           foot={
             lowStockProducts.length > 0 ? (
-              <span className="text-amber-600">{lowStockProducts.length} 件缺货预警</span>
+              <span className="text-amber-400">{lowStockProducts.length} 件缺货预警</span>
             ) : (
               "库存充足"
             )
@@ -258,7 +258,7 @@ export default async function DashboardPage() {
                       <p className="truncate text-[13px] font-medium text-foreground">{p.name}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">单价: ¥{Number(p.price).toFixed(2)}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${p.stock === 0 ? "bg-red-600/10 text-red-600" : "bg-amber-500/10 text-amber-600"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${p.stock === 0 ? "bg-red-400/10 text-red-400" : "bg-amber-400/10 text-amber-400"}`}>
                       {p.stock === 0 ? "已售罄" : `剩 ${p.stock} 件`}
                     </span>
                   </div>

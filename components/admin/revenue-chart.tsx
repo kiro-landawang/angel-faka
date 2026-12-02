@@ -15,10 +15,10 @@ export function RevenueChart({ data }: RevenueChartProps) {
       axisPointer: {
         type: 'shadow'
       },
-      backgroundColor: 'rgba(24, 24, 27, 0.92)',
-      borderColor: 'rgba(24, 24, 27, 0.2)',
+      backgroundColor: 'rgba(18, 18, 20, 0.95)',
+      borderColor: 'rgba(34, 211, 238, 0.25)',
       textStyle: {
-        color: '#fff'
+        color: '#ececee'
       }
     },
     grid: {
@@ -36,11 +36,11 @@ export function RevenueChart({ data }: RevenueChartProps) {
       },
       axisLine: {
         lineStyle: {
-          color: 'rgba(24, 24, 27, 0.12)'
+          color: 'rgba(255, 255, 255, 0.12)'
         }
       },
       axisLabel: {
-        color: '#71717a',
+        color: '#8f8f96',
         fontSize: 10
       }
     },
@@ -48,12 +48,12 @@ export function RevenueChart({ data }: RevenueChartProps) {
       type: 'value',
       splitLine: {
         lineStyle: {
-          color: 'rgba(24, 24, 27, 0.06)',
+          color: 'rgba(255, 255, 255, 0.06)',
           type: 'dashed'
         }
       },
       axisLabel: {
-        color: '#71717a',
+        color: '#8f8f96',
         fontSize: 10
       }
     },
@@ -65,14 +65,14 @@ export function RevenueChart({ data }: RevenueChartProps) {
         data: data.map(item => item.amount),
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(24, 24, 27, 0.78)' },
-            { offset: 1, color: 'rgba(24, 24, 27, 0.30)' }
+            { offset: 0, color: 'rgba(34, 211, 238, 0.85)' },
+            { offset: 1, color: 'rgba(34, 211, 238, 0.25)' }
           ]),
           borderRadius: [4, 4, 0, 0]
         },
         emphasis: {
           itemStyle: {
-            color: 'rgba(24, 24, 27, 0.95)'
+            color: 'rgba(34, 211, 238, 1)'
           }
         }
       },
@@ -83,12 +83,12 @@ export function RevenueChart({ data }: RevenueChartProps) {
         showSymbol: false,
         data: data.map(item => item.amount),
         lineStyle: {
-          color: '#18181b',
+          color: '#22d3ee',
           width: 2
         },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(24, 24, 27, 0.08)' },
+            { offset: 0, color: 'rgba(34, 211, 238, 0.10)' },
             { offset: 1, color: 'transparent' }
           ])
         }

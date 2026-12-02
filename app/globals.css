@@ -141,7 +141,8 @@
 }
 
 /* ------------------------------------------------------------------
- * 后台「极简白」主题（2026-11-12 改版，方案 A）
+ * 后台「曜石青」主题（2026-12-02 改版，方案 F）
+ * 纯黑 OLED 底 + 青色荧光强调，Linear/赛博气质。
  * 作用域：admin-shell 挂在后台布局根元素上；body:has() 这份是为了
  * 覆盖 Radix Dialog 等 portal 到 body 的弹层 —— CSS 自定义属性沿 DOM
  * 树继承，body 上有这套 token，弹层内组件自动跟随后台配色。
@@ -149,27 +150,27 @@
  * ------------------------------------------------------------------ */
 .admin-shell,
 body:has(.admin-shell) {
-  --background: 240 5% 97%;        /* #f7f7f8 */
-  --foreground: 240 6% 10%;        /* #18181b */
-  --card: 0 0% 100%;
-  --card-foreground: 240 6% 10%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 6% 10%;
-  --primary: 240 6% 10%;           /* 近黑强调色（方案 A 的核心） */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 5% 94%;
-  --secondary-foreground: 240 6% 10%;
-  --muted: 240 5% 95%;
-  --muted-foreground: 240 4% 46%;  /* #71717a */
-  --accent: 240 5% 94%;
-  --accent-foreground: 240 6% 10%;
+  --background: 240 3% 3%;         /* #0a0a0b 纯黑底 */
+  --foreground: 240 3% 92%;        /* #ececee */
+  --card: 240 3% 7%;               /* #121214 */
+  --card-foreground: 240 3% 92%;
+  --popover: 240 3% 7%;
+  --popover-foreground: 240 3% 92%;
+  --primary: 187 86% 53%;          /* #22d3ee 青色荧光（方案 F 的核心） */
+  --primary-foreground: 190 76% 10%;
+  --secondary: 240 3% 12%;
+  --secondary-foreground: 240 3% 92%;
+  --muted: 240 3% 10%;
+  --muted-foreground: 240 2% 57%;  /* #8f8f96 */
+  --accent: 240 3% 12%;
+  --accent-foreground: 240 3% 92%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 6% 90%;
-  --input: 240 6% 90%;
-  --ring: 240 6% 10%;
+  --border: 240 2% 14%;            /* #232326 */
+  --input: 240 2% 14%;
+  --ring: 187 86% 53%;
   --radius: 0.625rem;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* 后台侧边栏菜单项（分组导航） */
@@ -181,16 +182,16 @@ body:has(.admin-shell) {
   margin-bottom: 2px;
   border-radius: 7px;
   font-size: 13.5px;
-  color: hsl(240 4% 46%);
+  color: hsl(240 2% 57%);
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 .admin-menu-item:hover {
-  background: hsl(240 5% 94%);
-  color: hsl(240 6% 10%);
+  background: hsl(240 3% 12%);
+  color: hsl(187 86% 69%);
 }
 .admin-menu-item.active {
-  background: hsl(240 5% 94%);
-  color: hsl(240 6% 10%);
+  background: hsl(187 86% 53% / 0.08);
+  color: hsl(187 86% 69%);
   font-weight: 600;
 }
 
