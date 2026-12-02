@@ -2,6 +2,32 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAuthenticated } from "@/lib/auth";
 import { purgeExpiredRecords } from "@/lib/retention";
+import { logger } from "@/lib/logger";
+
+// 一键清空全部订单：仅允许 ?confirm=ALL 时执行（防误触的直接调用）。
+// License.orderId 为可选关系，Prisma 默认 onDelete: SetNull —— 已售卡密保留，
+// 只解除与订单的关联；商品 / 用户 / 积分体系均不受影响。
+export async function DELETE(req: Request) {
+  if (!await isAuthenticated()) return new NextResponse("Unauthorized", { status: 401 });
+
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get("confirm") !== "ALL") {
+    return NextResponse.json({ error: "缺少确认参数" }, { status: 400 });
+  }
+
+  try {
+    const deleted = await prisma.$transaction(async (tx) => {
+      // 抽奖记录 / 积分流水引用订单号存于 ref 字符串，无外键，无需处理。
+      const count = await tx.order.deleteMany({});
+      return count.count;
+    });
+    logger.warn({ deleted, clientIp: req.headers.get("x-forwarded-for") ?? "unknown" }, "Admin wiped ALL orders");
+    return NextResponse.json({ success: true, deleted });
+  } catch (error) {
+    console.error("wipe orders failed:", error);
+    return NextResponse.json({ error: "清空订单失败，请重试" }, { status: 500 });
+  }
+}
 
 export async function GET(req: Request) {
   if (!await isAuthenticated()) return new NextResponse("Unauthorized", { status: 401 });

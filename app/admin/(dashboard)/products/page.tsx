@@ -269,6 +269,10 @@ export default function ProductsPage() {
   const [images, setImages] = useState<Record<string, string>>({})
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null)
   const [imageError, setImageError] = useState("")
+  // 只有用户真正选了新图 / 移除了图，才在保存时同步图片接口。
+  // 编辑已有商品时 imageDataUrl 只是预览（可能是 /api/.../image 的 URL），
+  // 不该被当新图重传 —— 接口校验 data:image/ 前缀，传 URL 会直接报错卡保存。
+  const [imageDirty, setImageDirty] = useState(false)
 
   useEffect(() => {
     fetchData()
@@ -317,6 +321,7 @@ export default function ProductsPage() {
   const handleOpenDialog = (product?: Product) => {
     setSubmitError("")
     setImageError("")
+    setImageDirty(false)
     setImageDataUrl(product ? (images[product.id] ?? `/api/products/${product.id}/image`) : null)
     if (product) {
       setEditingProduct(product)
@@ -410,7 +415,7 @@ export default function ProductsPage() {
       let imageSyncFailed = false
       if (productId) {
         try {
-          if (imageDataUrl) {
+          if (imageDataUrl && imageDirty) {
             const r = await fetch(`/api/admin/products/${productId}/image`, {
               method: "POST",
               body: JSON.stringify({ image: imageDataUrl }),
@@ -423,7 +428,7 @@ export default function ProductsPage() {
             } else {
               setImages((prev) => ({ ...prev, [productId]: imageDataUrl }))
             }
-          } else if (editingProduct && images[editingProduct.id]) {
+          } else if (editingProduct && imageDirty && !imageDataUrl && images[editingProduct.id]) {
             const r = await fetch(`/api/admin/products/${editingProduct.id}/image`, {
               method: "DELETE"
             })
@@ -512,6 +517,7 @@ export default function ProductsPage() {
     try {
       const dataUrl = await compressImage(file)
       setImageDataUrl(dataUrl)
+      setImageDirty(true)
     } catch (err) {
       setImageError(err instanceof Error ? err.message : "图片处理失败")
     }
@@ -519,6 +525,7 @@ export default function ProductsPage() {
 
   const removeImage = () => {
     setImageDataUrl(null)
+    setImageDirty(true)
     setImageError("")
   }
 

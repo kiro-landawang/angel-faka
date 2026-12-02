@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Search, Loader2, CheckCircle2, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, MessageSquare, Eye } from "lucide-react"
+import { Search, Loader2, CheckCircle2, XCircle, Clock, ExternalLink, ChevronLeft, ChevronRight, MessageSquare, Eye, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -40,6 +40,12 @@ export default function OrdersPage() {
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [proofDialog, setProofDialog] = useState<{ open: boolean; orderNo: string; proof: string | null; submittedAt: string | null }>({ open: false, orderNo: "", proof: null, submittedAt: null })
   const [proofLoading, setProofLoading] = useState<string | null>(null)
+
+  // 一键清空全部订单（高危操作，需输入「清空」确认）
+  const [wipeOpen, setWipeOpen] = useState(false)
+  const [wipeText, setWipeText] = useState("")
+  const [wipeLoading, setWipeLoading] = useState(false)
+  const [wipeError, setWipeError] = useState("")
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1)
@@ -121,6 +127,28 @@ export default function OrdersPage() {
     fetchOrders(1, search)
   }
 
+  // 一键清空全部订单：API 事务删除所有订单，已售卡密保留（License.orderId 置空）
+  const handleWipeAll = async () => {
+    if (wipeText !== "清空") return
+    setWipeLoading(true)
+    setWipeError("")
+    try {
+      const res = await fetch("/api/admin/orders?confirm=ALL", { method: "DELETE" })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        setWipeOpen(false)
+        setWipeText("")
+        fetchOrders(1)
+      } else {
+        setWipeError(data.error || `清空失败（HTTP ${res.status}）`)
+      }
+    } catch {
+      setWipeError("网络请求失败，请重试")
+    } finally {
+      setWipeLoading(false)
+    }
+  }
+
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return
     setCurrentPage(newPage)
@@ -197,6 +225,15 @@ export default function OrdersPage() {
             <h1 className="text-xl font-bold tracking-tight">订单管理</h1>
             <p className="text-muted-foreground">查看流水与补单操作</p>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+            onClick={() => { setWipeOpen(true); setWipeText(""); setWipeError("") }}
+          >
+            <Trash2 className="h-4 w-4" />
+            一键清空订单{totalCount > 0 ? `（${totalCount}）` : ""}
+          </Button>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -389,6 +426,52 @@ export default function OrdersPage() {
             ) : (
               <p className="text-sm text-muted-foreground">该订单暂未提交付款凭证。</p>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 一键清空全部订单 —— 高危确认弹窗，必须输入「清空」才能执行 */}
+      <Dialog open={wipeOpen} onOpenChange={(open) => { if (!wipeLoading) setWipeOpen(open) }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash2 className="h-5 w-5" />
+              确认清空全部订单
+            </DialogTitle>
+            <DialogDescription>
+              此操作将<strong>永久删除全部 {totalCount} 条订单记录</strong>，且不可恢复。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400 space-y-1">
+              <p>· 订单流水、金额、状态全部清零，仪表盘统计同步归零</p>
+              <p>· 已售出的卡密<strong>会保留</strong>（仅解除与订单的关联）</p>
+              <p>· 商品、分类、用户、积分不受影响</p>
+              <p>· 如需保留对账记录，请先导出备份</p>
+            </div>
+            <div>
+              <Input
+                placeholder="输入「清空」以确认"
+                value={wipeText}
+                onChange={(e) => setWipeText(e.target.value)}
+                disabled={wipeLoading}
+              />
+            </div>
+            {wipeError && <p className="text-sm text-destructive">{wipeError}</p>}
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setWipeOpen(false)} disabled={wipeLoading}>
+                取消
+              </Button>
+              <Button
+                size="sm"
+                className="bg-red-600 hover:bg-red-700 text-white"
+                onClick={handleWipeAll}
+                disabled={wipeLoading || wipeText !== "清空"}
+              >
+                {wipeLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                确认清空（{totalCount} 条）
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
