@@ -109,8 +109,9 @@ const ProductCard = memo(function ProductCard({
             type="button"
             disabled={soldOut}
             onClick={() => onBuy(product)}
+            data-prehydrated
             className={cn(
-              "shrink-0 whitespace-nowrap rounded bg-primary px-2.5 py-1.5 text-[12px] font-medium text-primary-foreground transition-opacity duration-150 sm:px-3 sm:text-[13px]",
+              "shrink-0 whitespace-nowrap rounded bg-primary px-2.5 py-1.5 text-[12px] font-medium text-primary-foreground transition-all duration-150 active:scale-95 active:opacity-85 sm:px-3 sm:text-[13px]",
               soldOut ? "cursor-not-allowed bg-gray-300" : "hover:opacity-90"
             )}
           >
@@ -171,6 +172,8 @@ export function StoreFront({
   const finalTotal = productTotal + feeAmount
 
   useEffect(() => {
+    // 水合完成标记：layout.tsx 的原生兜底脚本据此停止拦截交互点击
+    ;(window as any).__HYDRATED = true
     fetch("/api/config/payments")
       .then((res) => res.json())
       .then((data) => {
@@ -289,6 +292,7 @@ export function StoreFront({
           <button
             type="button"
             onClick={() => setActiveCategory("all")}
+            data-prehydrated
             className={cn(
               "rounded-full border px-4 py-1.5 text-[13px] transition-colors",
               activeCategory === "all"
@@ -303,6 +307,7 @@ export function StoreFront({
               key={c.id}
               type="button"
               onClick={() => setActiveCategory(c.id)}
+              data-prehydrated
               className={cn(
                 "rounded-full border px-4 py-1.5 text-[13px] transition-colors",
                 activeCategory === c.id

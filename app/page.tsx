@@ -1,7 +1,6 @@
 import { Navbar } from "@/components/navbar";
 import { StoreFront } from "@/components/store-front";
 import { prisma } from "@/lib/prisma";
-import { Announcement } from "@/components/announcement";
 import { StoreFooter } from "@/components/store-footer";
 import { getDefaultMerchantId } from "@/lib/platform-merchant";
 
@@ -12,10 +11,9 @@ export const revalidate = 30;
 export default async function Home() {
   let categoriesData: any[] = [];
   let contactInfo: any = null;
-  let announcement: any = null;
   try {
     await getDefaultMerchantId();
-    [categoriesData, contactInfo, announcement] = await Promise.all([
+    [categoriesData, contactInfo] = await Promise.all([
       prisma.category.findMany({
         where: { merchant: { status: "APPROVED" } },
         orderBy: { priority: "desc" },
@@ -41,7 +39,6 @@ export default async function Home() {
         }
       }),
       prisma.systemSetting.findUnique({ where: { key: "site_contact_info" } }),
-      prisma.systemSetting.findUnique({ where: { key: "site_announcement" } }),
     ]);
   } catch (error) {
     console.warn("Failed to fetch homepage data (likely during build):", error);
@@ -64,7 +61,6 @@ export default async function Home() {
     <main className="relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       <Navbar />
       <div className="relative mx-auto w-full max-w-7xl flex-1 px-5 sm:px-8 lg:px-10">
-        <Announcement content={announcement?.value || undefined} />
         <StoreFront categories={categories} featured />
       </div>
       <StoreFooter contact={contactInfo?.value} />

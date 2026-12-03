@@ -68,6 +68,17 @@ export default async function RootLayout({
   return (
     <html lang="zh-CN" className={arkFont.variable}>
       <body className="bg-background text-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif' }}>
+        {/*
+          水合前交互兜底：手机首开时 JS 下载+解析需要 1~3s，这期间 React 还没接管，
+          点「立即购买」等交互按钮会毫无反应。这段原生脚本在 HTML 解析时就生效：
+          水合完成前（window.__HYDRATED 仍为 false）点击标记了 data-prehydrated 的按钮，
+          立即弹出原生 toast 提示；React 水合完成后自动放行。
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var w=window;w.__HYDRATED=false;var t=null;function toast(m){var old=document.getElementById('pre-hydration-toast');if(old)old.remove();var d=document.createElement('div');d.id='pre-hydration-toast';d.style.cssText='position:fixed;left:50%;bottom:15%;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none;max-width:80vw;text-align:center;';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}document.addEventListener('click',function(e){if(w.__HYDRATED)return;var el=e.target&&e.target.closest?e.target.closest('[data-prehydrated]'):null;if(!el)return;e.preventDefault();e.stopPropagation();toast('页面功能加载中，请稍候 1~2 秒再试')},true)})();`,
+          }}
+        />
         {children}
         <CustomerService crispId={crispId} />
         <BgmPlayer srcs={bgmSrcs} volume={bgmVolume} />
