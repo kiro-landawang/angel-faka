@@ -12,6 +12,9 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // HSTS: 浏览器记住该域名 1 年内强制 https，http 输入由浏览器本地 307 兜转，
+          // 省 http→https 的一次网络往返（对冷启动延迟有感）。不含 includeSubDomains，不影响 pdan.top 其它子域。
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
