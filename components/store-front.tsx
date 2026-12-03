@@ -284,15 +284,8 @@ export function StoreFront({
   return (
     <div className="relative w-full">
       {/* 分类区：独角数卡 Unicorn 用「顶部分类胶囊(tab)」而非侧边栏 */}
-      <section className="py-7">
-        <div className="text-center">
-          <h3 className="text-[18px] font-semibold text-gray-900">今日你需要什么？</h3>
-          <div className="mx-auto my-3 h-[5px] w-[60px] border border-gray-300 bg-gray-300">
-            <span className="block h-[5px] w-[30px] bg-gray-900" />
-          </div>
-          <p className="text-sm text-gray-500">支付完成立即自动发货 · 安全 · 稳定</p>
-        </div>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+      <section className="pt-7">
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => setActiveCategory("all")}
