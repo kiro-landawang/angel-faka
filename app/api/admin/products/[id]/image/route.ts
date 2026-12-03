@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAuthenticated } from "@/lib/auth";
+import { purgeProductImage } from "@/lib/cf-purge";
 
 const KEY_PREFIX = "product_image:";
 
@@ -49,6 +50,7 @@ export async function POST(
       create: { key: KEY_PREFIX + id, value: image },
     });
 
+    await purgeProductImage(id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("save product image failed:", error);
@@ -64,6 +66,7 @@ export async function DELETE(
 
   try {
     await prisma.systemSetting.deleteMany({ where: { key: KEY_PREFIX + params.id } });
+    await purgeProductImage(params.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("delete product image failed:", error);

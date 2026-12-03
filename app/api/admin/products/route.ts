@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isAuthenticated } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { getDefaultMerchantId } from "@/lib/platform-merchant";
+import { purgeSiteCache } from "@/lib/cf-purge";
 
 const log = logger.child({ module: 'AdminProduct' });
 const IMAGE_KEY_PREFIX = "product_image:";
@@ -92,6 +93,7 @@ export async function POST(req: Request) {
     });
     
     log.info({ productId: product.id, name }, "Product created");
+    await purgeSiteCache();
     return NextResponse.json(product);
   } catch (error) {
     log.error({ err: error instanceof Error ? error.message : "unknown" }, "Failed to create product");

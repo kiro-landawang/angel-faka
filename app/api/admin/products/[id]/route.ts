@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAuthenticated } from "@/lib/auth";
 import { logger } from "@/lib/logger";
+import { purgeSiteCache } from "@/lib/cf-purge";
 
 const log = logger.child({ module: 'AdminProduct' });
 
@@ -35,6 +36,7 @@ export async function PATCH(
     });
     
     log.info({ productId: id, changes: { name, price, isActive, deliveryFormat } }, "Product updated");
+    await purgeSiteCache();
     return NextResponse.json(product);
   } catch (error) {
     log.error({ err: error instanceof Error ? error.message : "unknown", productId: params.id }, "Failed to update product");
@@ -119,6 +121,7 @@ export async function DELETE(
       { productId: id, name: result.name, force, clearedCounts: result.counts, deletedLicenses: result.deletedLicenses, deletedOrders: result.deletedOrders },
       force ? "Product force-deleted" : "Product deleted"
     );
+    await purgeSiteCache();
     return NextResponse.json({ success: true, force, clearedCounts: result.counts, deletedLicenses: result.deletedLicenses, deletedOrders: result.deletedOrders });
   } catch (error) {
     log.error({ err: error instanceof Error ? error.message : "unknown", productId: params.id }, "Failed to delete product");
