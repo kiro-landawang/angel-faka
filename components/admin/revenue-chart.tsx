@@ -1,7 +1,14 @@
 "use client"
 
-import ReactECharts from 'echarts-for-react';
-import * as echarts from 'echarts';
+// 按需引入：全量 `import * as echarts from 'echarts'` 会把 ~300KB 打进后台首页
+// First Load JS（实测 /admin 474kB）。core + 按需注册后只含柱/线/网格/提示/SVG 渲染。
+import ReactEChartsCore from 'echarts-for-react/lib/core';
+import * as echarts from 'echarts/core';
+import { BarChart, LineChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import { SVGRenderer } from 'echarts/renderers';
+
+echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 
 interface RevenueChartProps {
   data: { date: string; amount: number }[]
@@ -98,8 +105,9 @@ export function RevenueChart({ data }: RevenueChartProps) {
 
   return (
     <div className="w-full h-[250px]">
-      <ReactECharts 
-        option={option} 
+      <ReactEChartsCore
+        echarts={echarts}
+        option={option}
         style={{ height: '100%', width: '100%' }}
         opts={{ renderer: 'svg' }}
       />

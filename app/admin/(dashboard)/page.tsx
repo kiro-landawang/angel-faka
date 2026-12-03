@@ -3,8 +3,17 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import dynamicImport from "next/dynamic";
 import { CreditCard, ShoppingBag, Package, Activity, TrendingUp, AlertTriangle, ChevronRight } from "lucide-react";
-import { RevenueChart } from "@/components/admin/revenue-chart";
+// 图表懒加载：ECharts 体积大（即使按需引入仍有 ~100KB），拆成独立 chunk 异步加载，
+// 骨架占位，后台首页 First Load JS 不再被图表阻塞。
+const RevenueChart = dynamicImport(
+  () => import("@/components/admin/revenue-chart").then((m) => m.RevenueChart),
+  {
+    ssr: false,
+    loading: () => <div className="w-full h-[250px] rounded-md bg-muted/40 animate-pulse" />,
+  }
+);
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 

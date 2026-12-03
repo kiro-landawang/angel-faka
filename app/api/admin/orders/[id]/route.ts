@@ -4,6 +4,53 @@ import { isAuthenticated } from "@/lib/auth";
 import { sendOrderEmail } from "@/lib/mail";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+// 单条订单删除：解绑已售卡密（License.orderId 置空，SOLD 状态保留）后删除订单流水。
+// 与「一键清空」语义一致：只抹掉订单记录，不影响商品 / 卡密 / 用户 / 积分。
+export async function DELETE(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
+  if (!await isAuthenticated()) {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    console.warn(`[AUDIT] Unauthenticated DELETE on admin order ${params.id} from IP ${ip}`);
+    return new NextResponse("Unauthorized", { status: 401 });
+  }
+
+  const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  if (!(await checkRateLimit("admin_delorder:ip:" + clientIp, 30, 15 * 60)).allowed) {
+    return new NextResponse("Too many requests", { status: 429 });
+  }
+
+  try {
+    const { id } = params;
+    const order = await prisma.order.findUnique({
+      where: { id },
+      select: { id: true, orderNo: true, status: true },
+    });
+    if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
+
+    const detached = await prisma.$transaction(async (tx) => {
+      // 已售卡密保留，仅解除与订单的关联（与一键清空行为一致）
+      const licenses = await tx.license.findMany({
+        where: { orderId: order.id, status: "SOLD" },
+        select: { id: true },
+      });
+      await tx.license.updateMany({
+        where: { id: { in: licenses.map((license) => license.id) } },
+        data: { orderId: null },
+      });
+      await tx.order.delete({ where: { id: order.id } });
+      return licenses.length;
+    });
+
+    console.warn(`[AUDIT] Admin DELETE order ${order.orderNo} (id=${id}, status=${order.status}, detachedLicenses=${detached}) from IP ${clientIp}`);
+    return NextResponse.json({ success: true, orderNo: order.orderNo, detached });
+  } catch (error: any) {
+    console.error("admin delete order failed:", error?.message || error);
+    return NextResponse.json({ error: "删除失败，请重试" }, { status: 500 });
+  }
+}
+
 // Manual Actions (e.g., Mark as Paid)
 export async function PATCH(
   req: Request,

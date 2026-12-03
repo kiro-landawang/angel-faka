@@ -155,6 +155,27 @@ export default function OrdersPage() {
     fetchOrders(newPage)
   }
 
+  // 单条删除订单：解绑已售卡密后抹掉订单流水，已售卡密保留
+  const handleDelete = async (orderId: string, orderNo: string) => {
+    if (!confirm(`确定删除订单 ${orderNo} 吗？\n\n订单流水将被永久删除（不可恢复），已售出的卡密会保留。`)) return
+
+    setActionLoading(orderId)
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}`, { method: "DELETE" })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        fetchOrders(currentPage)
+      } else {
+        alert(data.error || `删除失败（HTTP ${res.status}）`)
+      }
+    } catch (error) {
+      console.error(error)
+      alert("删除失败，请重试")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   const handleManualFulfill = async (orderId: string) => {
     if (!confirm("确定要手动将此订单标记为已支付并补发卡密吗？")) return
     
@@ -357,9 +378,9 @@ export default function OrdersPage() {
                          )}
 
                          {order.status === "PENDING" && (
-                           <Button 
-                             variant="ghost" 
-                             size="icon" 
+                           <Button
+                             variant="ghost"
+                             size="icon"
                              className="h-8 w-8 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10"
                              onClick={() => handleViewProof(order.id, order.orderNo)}
                              disabled={proofLoading === order.id}
@@ -368,6 +389,17 @@ export default function OrdersPage() {
                              {proofLoading === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
                            </Button>
                          )}
+
+                         <Button
+                           variant="ghost"
+                           size="icon"
+                           className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                           onClick={() => handleDelete(order.id, order.orderNo)}
+                           disabled={actionLoading === order.id}
+                           title="删除此订单"
+                         >
+                           {actionLoading === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                         </Button>
                       </div>
                     </TableCell>
                   </TableRow>
